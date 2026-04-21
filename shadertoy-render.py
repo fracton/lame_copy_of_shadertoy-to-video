@@ -849,16 +849,33 @@ if __name__ == '__main__':
     
     # GLFW not part of anaconda python distro; works fine with default (PyQt4)
 
-    try:
-        if(len(args.vispy_use)>2):
-          vispy.use(args.vispy_use)
+    backend_selected = False
+    backend_attempts = []
+    if len(args.vispy_use) > 2:
+        backend_attempts.append(args.vispy_use.strip())
+    else:
+        if SERVER:
+            backend_attempts.extend(['egl', 'glfw'])
         else:
-          if(SERVER):
-            vispy.use('egl')
-          else:
-            vispy.use(app='Glfw', gl="gl+")
-    except RuntimeError as e:
-        pass
+            backend_attempts.extend(['glfw', 'egl'])
+
+    for backend_name in backend_attempts:
+        try:
+            backend_key = backend_name.lower()
+            if backend_key == 'glfw':
+                vispy.use(app='Glfw', gl="gl+")
+            elif backend_key in ('pyqt5', 'qt5'):
+                vispy.use(app='PyQt5', gl="gl+")
+            else:
+                vispy.use(backend_name)
+            print('Using vispy backend: %s' % backend_name)
+            backend_selected = True
+            break
+        except Exception as e:
+            warn('vispy backend "%s" failed: %s' % (backend_name, e))
+
+    if not backend_selected:
+        error('Could not initialize vispy backend. Try --vispy_use egl or --vispy_use glfw.')
 
     resolution = tuple(int(i) for i in args.size.split('x'))
     cube_final_render_size = None
@@ -970,7 +987,7 @@ if __name__ == '__main__':
                     '-c:v', 'libx264',  # 'libx264', h264_nvenc
                     '-y', args.output,
                     ), stdin=subprocess.PIPE)
-    ffmpeg_pipe = ffmpeg.stdin
+    ffmpeg_pipe = ffmpeg.stdin if ffmpeg else None
 
     canvas = RenderingCanvas(
         glsl_shader,

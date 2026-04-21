@@ -24,6 +24,26 @@ For example: _vispy.use('egl')_
 
 I had some errors with glfw on AMD GPU, and I just keep as it is using glfw by default because last year I had error with egl backend on Nvidia and egl not working anymore `in Colab <https://github.com/vispy/vispy/issues/2469#issuecomment-1513538902>`\_ - _Vispy and OpenGL is complete mess_, you can contact me on discord link above. _For me now in 2023 - glfw working on Nvidia, and egl on AMD._
 
+## Linux + AMD quick start
+
+For Linux + AMD GPUs, backend selection can be the main issue. This fork now tries multiple backends automatically:
+
+- headless/session without `DISPLAY` -> tries `egl`, then `glfw`
+- desktop/session with `DISPLAY` -> tries `glfw`, then `egl`
+
+You can still force the backend:
+
+```bash
+python3 shadertoy-render.py --vispy_use egl ...
+```
+
+Install common dependencies on Linux:
+
+```bash
+python3 -m pip install vispy watchdog glfw Pillow imageio numpy
+sudo apt-get install -y ffmpeg libgl1-mesa-dri libegl1 libglfw3
+```
+
 **Supported** - Buffers A-D same as on Shadertoy. Images. `discard` supported in buffers and image shader.
 
 **Supported** recording video format: (look line `929 in shadertoy-render.py <https://github.com/danilw/shadertoy-to-video-with-FBO/blob/master/shadertoy-render.py#L929>`\_ for encoding parameters)
